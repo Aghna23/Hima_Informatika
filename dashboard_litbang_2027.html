@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Evaluasi Proker: Seminar Flutter Experience - Divisi Litbang HIMAIF</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+        }
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        @media print {
+            body { background-color: #ffffff; }
+            .no-print { display: none !important; }
+            .card-hover { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                Divisi Litbang HIMAIF
+                            </span>
+                            <span class="text-xs text-slate-400 font-medium">• Rapat Perdana 2026 & Calon Litbang 2027</span>
+                        </div>
+                        <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+                            Dashboard Evaluasi Proker: Seminar Flutter Experience
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            Analisis Data Pendaftaran, Kehadiran & Feedback | Disusun oleh Calon Litbang 2027
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2.5 no-print self-start md:self-center">
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+                        <span>Cetak / PDF</span>
+                    </button>
+                    <a href="#insights-section" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition shadow-sm shadow-indigo-200">
+                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                        <span>Lihat Kesimpulan</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        <!-- KPI Summary Grid (4 Cards) -->
+        <section aria-label="Ringkasan Metrik Utama" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <!-- KPI 1: Total Pendaftar -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pendaftar</span>
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="font-display text-3xl font-extrabold text-slate-900">93</span>
+                    <span class="text-sm font-medium text-slate-500">Peserta</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5 text-xs text-slate-600">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">66 UBSI</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">19 Umum</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">8 Ormawa</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Tingkat Kehadiran -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tingkat Kehadiran</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="font-display text-3xl font-extrabold text-emerald-600">72,0%</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">67 Hadir</span>
+                </div>
+                <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    67 peserta hadir dari 93 terdaftar <span class="text-slate-400">(+1 walk-in)</span>
+                </p>
+            </div>
+
+            <!-- KPI 3: Ketidakhadiran -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ketidakhadiran</span>
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="user-x" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="font-display text-3xl font-extrabold text-amber-600">28,0%</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">26 Absen</span>
+                </div>
+                <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    Tertinggi pada segmen <strong>Umum (42,1%)</strong> & kampus cabang jauh
+                </p>
+            </div>
+
+            <!-- KPI 4: Kepuasan Umum -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kepuasan Peserta</span>
+                    <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Sangat Positif</span>
+                </div>
+                <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    Mayoritas menilai <strong>Sangat Baik</strong> & <strong>Baik</strong> dari 50+ responden
+                </p>
+            </div>
+        </section>
+
+        <!-- Charts Grid (2x2 Layout) -->
+        <section aria-label="Visualisasi Data Seminar" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+            
+            <!-- Chart 1: Doughnut Rasio Kehadiran (4 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Rasio Kehadiran Peserta</h2>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">N = 93</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Perbandingan realisasi kehadiran terhadap total pendaftar form</p>
+                </div>
+                
+                <div class="relative h-60 w-full flex items-center justify-center">
+                    <canvas id="attendanceDoughnutChart"></canvas>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                        <span>Hadir: <strong>67 orang (72%)</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                        <span>Tidak Hadir: <strong>26 orang (28%)</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: Persebaran Asal Kampus & Kategori (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Persebaran Pendaftar per Asal Kampus & Kategori</h2>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Top: Kaliabang & Kramat</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Distribusi geografis kampus UBSI serta peserta eksternal (Umum & Ormawa)</p>
+                </div>
+
+                <div class="relative h-64 w-full">
+                    <canvas id="campusBarChart"></canvas>
+                </div>
+
+                <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    <span class="font-semibold text-slate-700">Catatan Cabang Lain (5):</span> Cengkareng (1), Cibitung (1), Ciledug (1), Jatiwaringin (1), dan Pemuda (1).
+                </p>
+            </div>
+
+            <!-- Chart 3: Grouped Bar Hadir vs Tidak Hadir per Kategori (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Kehadiran per Kategori Peserta</h2>
+                        <span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            Ormawa 100% Hadir
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Efektivitas konversi kehadiran pada tiap segmen audiens</p>
+                </div>
+
+                <div class="relative h-64 w-full">
+                    <canvas id="categoryGroupedChart"></canvas>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl">
+                    <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                    <span>Terdapat <strong>1 peserta walk-in (Salwa Saumi)</strong> yang tercatat hadir di lokasi namun tidak ada di daftar registrasi awal.</span>
+                </div>
+            </div>
+
+            <!-- Chart 4: Horizontal Bar Komposisi Prodi / Latar Belakang (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Komposisi Program Studi & Latar Belakang</h2>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">IT vs Non-IT</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Sebaran keilmuan peserta (didominasi rumpun IT & mahasiswa semester 2)</p>
+                </div>
+
+                <div class="relative h-64 w-full">
+                    <canvas id="majorHorizontalChart"></canvas>
+                </div>
+
+                <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    <span class="font-semibold text-slate-700">Peserta Non-IT (12):</span> Meliputi prodi Manajemen, Akuntansi, Ilmu Komunikasi, dan Teknik Elektro (termasuk Camaba).
+                </p>
+            </div>
+        </section>
+
+        <!-- Interactive Tabs: Insights, Recommendations & Methodology -->
+        <section id="insights-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <!-- Tab Navigation Header -->
+            <div class="p-4 sm:p-6 border-b border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Sintesis Analisis & Rekomendasi Strategis</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Pilih tab di bawah untuk meninjau temuan lapangan, saran proker 2027, dan alur riset</p>
+                </div>
+
+                <!-- Tab Buttons -->
+                <div class="inline-flex p-1 bg-slate-200/70 rounded-xl self-start sm:self-center overflow-x-auto max-w-full">
+                    <button onclick="switchTab('temuan')" id="btn-temuan" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+                        <i data-lucide="search-check" class="w-4 h-4"></i>
+                        <span>Temuan & Anomali</span>
+                    </button>
+                    <button onclick="switchTab('saran')" id="btn-saran" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                        <i data-lucide="rocket" class="w-4 h-4"></i>
+                        <span>Saran Proker 2027</span>
+                    </button>
+                    <button onclick="switchTab('metode')" id="btn-metode" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                        <i data-lucide="git-branch" class="w-4 h-4"></i>
+                        <span>Metodologi Riset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content Container -->
+            <div class="p-5 sm:p-6">
+                
+                <!-- TAB 1: TEMUAN UTAMA & ANOMALI DATA -->
+                <div id="tab-temuan" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        <!-- Highlight 1: Kekuatan -->
+                        <div class="p-4 sm:p-5 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+                            <div class="flex items-center gap-2.5 text-emerald-800 font-display font-bold text-base mb-2">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                </div>
+                                <span>Komitmen Delegasi Ormawa 100%</span>
+                            </div>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Seluruh perwakilan Ormawa & tamu eksternal (8 pendaftar dari UKM Musik, Jurnalistik, KSR, Himarpl, serta IT Cyber Community UNPAM) hadir 100%. Jalur undangan delegasi terbukti paling efektif menjaga tingkat kehadiran.
+                            </p>
+                        </div>
+
+                        <!-- Highlight 2: Titik Lemah -->
+                        <div class="p-4 sm:p-5 rounded-xl bg-amber-50/60 border border-amber-200/80">
+                            <div class="flex items-center gap-2.5 text-amber-800 font-display font-bold text-base mb-2">
+                                <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-700">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                                </div>
+                                <span>Tingginya No-Show Umum & Cabang Jauh</span>
+                            </div>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Kategori <strong>Umum mencatatkan tingkat ketidakhadiran tertinggi sebesar 42,1%</strong> (8 dari 19 absen). Selain itu, mahasiswa dari kampus cabang yang berjarak cukup jauh (seperti Cibitung, Ciledug, dan Pemuda) cenderung tidak hadir pada hari-H.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Anomali Sinkronisasi Data -->
+                    <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4 sm:p-5">
+                        <div class="flex items-center gap-2.5 text-rose-800 font-display font-bold text-base mb-3">
+                            <i data-lucide="file-warning" class="w-5 h-5 text-rose-600"></i>
+                            <span>3 Temuan Anomali Sinkronisasi Antar-Sheet</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-sm">
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded bg-rose-100 text-rose-700 mb-2">Anomali #1</span>
+                                <h4 class="font-semibold text-sm text-slate-900 mb-1">Absen Tapi Mengisi Feedback</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Tercatat <strong>"Tidak Hadir"</strong> di daftar hadir, namun namanya muncul mengisi form evaluasi: <em>Ibrahim Faturrachman, Kanugrahan Eka,</em> dan <em>Baso Adam</em>. Kemungkinan link feedback tersebar bebas di grup chat.
+                                </p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-sm">
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded bg-rose-100 text-rose-700 mb-2">Anomali #2</span>
+                                <h4 class="font-semibold text-sm text-slate-900 mb-1">Data Dummy Uji Coba Panitia</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Baris pertama form feedback masih memuat entri uji coba panitia atas nama <strong>"Salwa test"</strong> menggunakan email <code>himaif@bsi.ac.id</code> sebelum acara dimulai (31/07/2026) yang belum dibersihkan.
+                                </p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-sm">
+                                <span class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded bg-rose-100 text-rose-700 mb-2">Anomali #3</span>
+                                <h4 class="font-semibold text-sm text-slate-900 mb-1">Peserta Walk-In Tanpa Registrasi</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Peserta atas nama <strong>Salwa Saumi</strong> tercatat hadir di lembar daftar hadir, namun datanya tidak ditemukan pada spreadsheet pendaftaran awal (registrasi on-the-spot tidak tercatat di form utama).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Sentimen Feedback -->
+                    <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <h4 class="font-display font-bold text-sm sm:text-base text-slate-900">Catatan Kualitatif dari Kolom Saran Peserta</h4>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Meskipun rating pelayanan panitia & materi sangat baik, beberapa peserta (khususnya non-IT dan umum) menuliskan catatan: sesi sempat terasa <strong>"sedikit boring"</strong> di tengah acara, masukan teknis pembagian konsumsi, serta pertanyaan terkait kejelasan waktu terbit e-sertifikat.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SARAN PERBAIKAN PROKER 2027 -->
+                <div id="tab-saran" class="hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        <!-- Action Card 1 -->
+                        <div class="p-5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition shadow-sm">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 font-bold">
+                                    01
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-900">Sistem Check-in Satu Pintu & Hygiene Data</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                        Terapkan validasi registrasi ulang di lokasi (scan QR atau pencocokan NIM/Email) sebelum peserta masuk ruangan. Link form feedback hanya ditampilkan via QR di layar akhir acara agar tidak diisi peserta yang absen, serta wajib hapus data <em>testing</em> panitia sebelum disebar.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Card 2 -->
+                        <div class="p-5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition shadow-sm">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold">
+                                    02
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-900">Follow-Up Konfirmasi H-1 Segmen Prioritas</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                        Kirim pesan pengingat WhatsApp personal (H-1) berisi informasi rute transportasi menuju lokasi acara, khususnya bagi pendaftar kategori <strong>Umum</strong> dan mahasiswa UBSI cabang luar pusat untuk menekan angka <em>no-show</em> (28%).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Card 3 -->
+                        <div class="p-5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition shadow-sm">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 font-bold">
+                                    03
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-900">Penyesuaian Level Materi untuk Pemula & Non-IT</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                        Mengingat mayoritas peserta adalah mahasiswa semester 2 dan terdapat 12 peserta dari prodi non-IT, pemateri perlu diberikan <em>brief</em> profil audiens agar memulai dari pengenalan konsep fundamental sebelum masuk ke praktik teknis/<em>live coding</em>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Card 4 -->
+                        <div class="p-5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition shadow-sm">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 font-bold">
+                                    04
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-900">Sisipkan Sesi Interaktif & Kejelasan Pasca-Acara</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                        Tambahkan sesi <em>ice breaking</em> atau <em>mini quiz</em> berhadiah di pertengahan sesi untuk mengatasi kejenuhan peserta. Di akhir acara, MC wajib mengumumkan alur pembagian konsumsi dan estimasi tanggal pengiriman sertifikat secara jelas.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: METODOLOGI RISET -->
+                <div id="tab-metode" class="hidden space-y-6">
+                    <p class="text-sm text-slate-600 max-w-3xl">
+                        Berikut adalah tahapan proses pengolahan ketiga dataset (Pendaftaran, Daftar Hadir, dan Feedback) hingga menghasilkan kesimpulan untuk bahan diskusi rapat:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Step 1 -->
+                        <div class="relative p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Tahap 1</span>
+                                <i data-lucide="sparkles" class="w-5 h-5 text-indigo-500"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-900 mb-2">Data Cleaning & Standarisasi</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Menyeragamkan penulisan teks bebas pada form pendaftaran, seperti variasi penulisan <em>"Kramat"</em>, <em>"UBSI KRAMAT98"</em>, dan <em>"UBSI Kramat 98"</em> menjadi satu entitas baku agar agregasi jumlah peserta per kampus akurat. Pada tahap ini juga diidentifikasi entri uji coba panitia.
+                            </p>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="relative p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Tahap 2</span>
+                                <i data-lucide="git-compare" class="w-5 h-5 text-indigo-500"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-900 mb-2">Cross-Checking Antar-Sheet</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Melakukan pencocokan silang antara 93 data pendaftar dengan rekap daftar hadir dan responden feedback menggunakan kunci pencocokan Nama Lengkap dan Alamat Email. Proses ini mengungkap pola absensi serta 3 anomali ketidaksinkronan data.
+                            </p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Tahap 3</span>
+                                <i data-lucide="message-square-text" class="w-5 h-5 text-indigo-500"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-900 mb-2">Segmentasi & Analisis Sentimen</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Mengelompokkan peserta berdasarkan kategori (Mahasiswa UBSI, Umum, Ormawa), program studi, dan semester untuk menghitung tingkat konversi kehadiran. Terakhir, seluruh jawaban terbuka pada kolom kritik dan saran diklasifikasikan untuk merumuskan rekomendasi teknis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Disusun untuk <strong>Rapat Perdana HIMAIF 2026 & Calon Litbang 2027</strong> • Sumber Data: Spreadsheet LitbangGen7</p>
+            <p class="font-medium text-slate-600">Seminar Flutter Experience</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic & Chart.js Configurations -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Tab Switching Functionality
+        function switchTab(tabName) {
+            const tabs = ['temuan', 'saran', 'metode'];
+            tabs.forEach(t => {
+                const contentEl = document.getElementById(`tab-${t}`);
+                const btnEl = document.getElementById(`btn-${t}`);
+                
+                if (t === tabName) {
+                    contentEl.classList.remove('hidden');
+                    btnEl.classList.add('active');
+                    btnEl.classList.remove('text-slate-600', 'hover:text-slate-900');
+                } else {
+                    contentEl.classList.add('hidden');
+                    btnEl.classList.remove('active');
+                    btnEl.classList.add('text-slate-600', 'hover:text-slate-900');
+                }
+            });
+        }
+
+        // Global Chart.js Font Defaults
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#475569';
+
+        // 1. Doughnut Chart: Rasio Kehadiran
+        const ctxDoughnut = document.getElementById('attendanceDoughnutChart').getContext('2d');
+        new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: ['Hadir (67 Peserta)', 'Tidak Hadir (26 Peserta)'],
+                datasets: [{
+                    data: [67, 26],
+                    backgroundColor: ['#10b981', '#fbbf24'],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.raw;
+                                const total = 93;
+                                const pct = ((value / total) * 100).toFixed(1);
+                                return ` ${value} Peserta (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            },
+            plugins: [{
+                id: 'centerText',
+                afterDraw: function(chart) {
+                    const { ctx, chartArea: { left, right, top, bottom } } = chart;
+                    ctx.save();
+                    const centerX = (left + right) / 2;
+                    const centerY = (top + bottom) / 2;
+                    
+                    ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+                    ctx.fillStyle = '#0f172a';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('72,0%', centerX, centerY - 8);
+
+                    ctx.font = "500 12px 'Inter', sans-serif";
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText('Tingkat Hadir', centerX, centerY + 14);
+                    ctx.restore();
+                }
+            }]
+        });
+
+        // 2. Bar Chart: Persebaran Kampus & Kategori
+        const ctxCampus = document.getElementById('campusBarChart').getContext('2d');
+        new Chart(ctxCampus, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'UBSI Kaliabang',
+                    'UBSI Kramat 98',
+                    'Umum',
+                    'UBSI Margonda',
+                    'Ormawa / Ekst.',
+                    'Cabang Lain (5)',
+                    'UBSI Slipi'
+                ],
+                datasets: [{
+                    label: 'Jumlah Pendaftar',
+                    data: [22, 20, 19, 10, 8, 5, 2],
+                    backgroundColor: [
+                        '#4f46e5',
+                        '#6366f1',
+                        '#0ea5e9',
+                        '#818cf8',
+                        '#10b981',
+                        '#94a3b8',
+                        '#cbd5e1'
+                    ],
+                    borderRadius: 8,
+                    maxBarThickness: 38
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(ctx) {
+                                return ` ${ctx.raw} Pendaftar`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 25,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { stepSize: 5, font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '500' } }
+                    }
+                }
+            }
+        });
+
+        // 3. Grouped Bar Chart: Hadir vs Tidak Hadir per Kategori
+        const ctxCategory = document.getElementById('categoryGroupedChart').getContext('2d');
+        new Chart(ctxCategory, {
+            type: 'bar',
+            data: {
+                labels: ['Mahasiswa UBSI (66)', 'Umum (19)', 'Ormawa (8)'],
+                datasets: [
+                    {
+                        label: 'Hadir',
+                        data: [48, 11, 8],
+                        backgroundColor: '#10b981',
+                        borderRadius: 6,
+                        barPercentage: 0.7,
+                        categoryPercentage: 0.65
+                    },
+                    {
+                        label: 'Tidak Hadir',
+                        data: [18, 8, 0],
+                        backgroundColor: '#fbbf24',
+                        borderRadius: 6,
+                        barPercentage: 0.7,
+                        categoryPercentage: 0.65
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            afterLabel: function(ctx) {
+                                const totals = [66, 19, 8];
+                                const total = totals[ctx.dataIndex];
+                                const pct = ((ctx.raw / total) * 100).toFixed(1);
+                                return `Proporsi: ${pct}% dari segmen ini`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 55,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 12, weight: '600' } }
+                    }
+                }
+            }
+        });
+
+        // 4. Horizontal Bar Chart: Komposisi Prodi / Latar Belakang
+        const ctxMajor = document.getElementById('majorHorizontalChart').getContext('2d');
+        new Chart(ctxMajor, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'Informatika',
+                    'Umum (SMA/S1/Diploma)',
+                    'Non-IT (Manaj/Akun/Ilkom)',
+                    'Teknologi Informasi',
+                    'Rekayasa Perangkat Lunak',
+                    'Delegasi Ormawa',
+                    'Sistem Informasi'
+                ],
+                datasets: [{
+                    label: 'Jumlah Pendaftar',
+                    data: [34, 19, 12, 8, 8, 8, 4],
+                    backgroundColor: [
+                        '#4f46e5',
+                        '#0ea5e9',
+                        '#f59e0b',
+                        '#6366f1',
+                        '#818cf8',
+                        '#10b981',
+                        '#a5b4fc'
+                    ],
+                    borderRadius: 6,
+                    barThickness: 20
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(ctx) {
+                                const pct = ((ctx.raw / 93) * 100).toFixed(1);
+                                return ` ${ctx.raw} Pendaftar (${pct}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 40,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { font: { size: 11 } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '500' } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
